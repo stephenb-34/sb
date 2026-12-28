@@ -1,4 +1,6 @@
 export const THREAD_NODES = 48;
+export const CLEAR_FROM = 0.38;
+export const CLEAR_TO = 0.54;
 
 const STEP = 1 / 240;
 const EASE = 4.2;
@@ -40,5 +42,13 @@ export function createThread() {
     return false;
   };
 
-  return { line, advance, rest };
+  const heightAt = (x: number) => {
+    const along = Math.min(Math.max(x, 0), 1) * (THREAD_NODES - 1);
+    const node = Math.min(Math.floor(along), THREAD_NODES - 2);
+    const height = line[node] + (line[node + 1] - line[node]) * (along - node);
+    const clear = Math.min(Math.max((x - CLEAR_FROM) / (CLEAR_TO - CLEAR_FROM), 0), 1);
+    return height * clear * clear * (3 - 2 * clear);
+  };
+
+  return { line, advance, rest, heightAt };
 }

@@ -4,6 +4,8 @@ const REACH = 0.3;
 const WIDEST = 0.21;
 const PULL_REACH = 0.55;
 const PULL_ENOUGH = 0.16;
+const GAP_LEAST = 0.02;
+const GAP_MARGIN = 0.015;
 
 type Parting = { stage: HTMLElement; allowed: () => boolean; release: () => void };
 
@@ -72,6 +74,12 @@ export function createParting({ stage, allowed, release }: Parting) {
     return loose || state.pull > 0;
   };
 
+  const holds = (clientX: number, clientY: number) => {
+    const height = thread.heightAt(clientX / window.innerWidth);
+    const away = Math.abs(clientY / window.innerHeight - 0.5) * 2;
+    return height > GAP_LEAST && away < height + GAP_MARGIN;
+  };
+
   const dispose = () => {
     stage.removeEventListener("pointerdown", onDown);
     window.removeEventListener("pointermove", onMove);
@@ -80,5 +88,5 @@ export function createParting({ stage, allowed, release }: Parting) {
     document.documentElement.removeEventListener("pointerleave", onLeave);
   };
 
-  return { state, advance, dispose, slacken: thread.rest };
+  return { state, advance, holds, dispose, slacken: thread.rest };
 }

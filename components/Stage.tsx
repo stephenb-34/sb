@@ -58,6 +58,7 @@ export function Stage({ year, start, onRestart }: StageProps) {
   const pressedAt = useRef(0);
   const depart = useDeparture();
   const goTo = useRef<(index: number) => void>(() => {});
+  const enterGap = useRef<(event: MouseEvent) => boolean>(() => false);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState(LOADING);
   const startAt = useRef(start);
@@ -399,6 +400,12 @@ export function Stage({ year, start, onRestart }: StageProps) {
     upright.addEventListener("change", restart);
     surface.addEventListener("webglcontextlost", onLost);
 
+    enterGap.current = ({ clientX, clientY }) => {
+      if (turn.progress < 1) return true;
+      if (!parting.holds(clientX, clientY)) return false;
+      travel(shown + 1);
+      return true;
+    };
     goTo.current = (index) => {
       if (menuOpen.current) closeMenu();
       travel(index);
@@ -444,6 +451,7 @@ export function Stage({ year, start, onRestart }: StageProps) {
   const enterShoot = (event: MouseEvent) => {
     const look = looks[active];
     if (!look || Math.abs(event.clientY - pressedAt.current) > CLICK_SLACK) return;
+    if (enterGap.current(event)) return;
     depart({ href: `/work/${look.slug}`, tone: "paper" });
   };
   const place = (line: number) => {

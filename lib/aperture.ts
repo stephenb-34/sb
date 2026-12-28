@@ -1,6 +1,6 @@
 import { createFilms } from "./film";
 import imageLoader from "./imageLoader";
-import { THREAD_NODES } from "./thread";
+import { CLEAR_FROM, CLEAR_TO, THREAD_NODES } from "./thread";
 
 const VERTEX = `#version 300 es
 in vec2 position;
@@ -31,7 +31,6 @@ uniform float direction;
 uniform vec2 resolution;
 
 const vec3 INK = vec3(0.043, 0.043, 0.047);
-const float CAPTION_END = 0.38;
 
 float grain() {
   return fract(sin(dot(floor(gl_FragCoord.xy * 0.5) + seed, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
@@ -62,7 +61,7 @@ void main() {
   float away = abs(side) * 2.0;
   float edge = 2.0 / resolution.y;
 
-  float clear = smoothstep(CAPTION_END, CAPTION_END + 0.16, screen.x);
+  float clear = smoothstep(${CLEAR_FROM}, ${CLEAR_TO}, screen.x);
   float swell = opening ? max(threadAt(screen.x) * clear - 0.004, 0.0) : 0.0;
   float reach = max(open, swell);
   float cover = reach <= 0.0 ? 0.0 : open >= 1.0 ? 1.0 : 1.0 - smoothstep(reach - edge, reach + edge, away);
