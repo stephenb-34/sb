@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "export",
+  images: {
+    loader: "custom",
+    loaderFile: "./lib/imageLoader.ts",
+    deviceSizes: [640, 1080, 1600, 2560],
+    imageSizes: [],
+  },
   turbopack: {
     rules: {
       "*.css": {
