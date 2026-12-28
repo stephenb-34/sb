@@ -544,10 +544,11 @@ html:has(.paper[data-menu="true"]) {
 
 @media (max-width: 900px) {
   .name {
+    top: calc(12px + env(safe-area-inset-top));
     right: 4rem;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   .midline {
