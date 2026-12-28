@@ -305,17 +305,19 @@
     background: var(--color-white);
   }
 
-  .profile {
-    --high: calc(100svh - var(--spacing-head));
-    position: relative;
-    display: flex;
-    justify-content: flex-end;
-    padding-top: var(--spacing-head);
+  .paper[data-bare="true"] .name::before {
+    visibility: hidden;
   }
 
-  .profile img {
-    width: auto;
-    height: var(--high);
+  .portrait {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .portrait img {
+    object-fit: cover;
+    object-position: 50% 21%;
   }
 
   .biography {
@@ -328,6 +330,7 @@
     max-width: 34em;
     font-size: clamp(0.9375rem, 1.15vw, 1.5rem);
     line-height: 1.35;
+    color: var(--color-white);
     text-wrap: pretty;
     transform: translateY(-50%);
     transition: opacity 400ms linear 300ms;
@@ -344,6 +347,14 @@
 
   .paper .midline {
     color: var(--color-ink);
+  }
+
+  .paper[data-bare="true"] .veil {
+    background: rgb(11 11 12 / 0.6);
+  }
+
+  .paper[data-bare="true"] .menu-line {
+    color: var(--color-white);
   }
 
   .paper-line {
@@ -649,12 +660,6 @@ html:has(.paper[data-menu="true"]) {
   }
 }
 
-@media (max-aspect-ratio: 7/4) {
-  .profile img:first-child {
-    display: none;
-  }
-}
-
 @media (max-aspect-ratio: 3/2) {
   .viewer {
     --foot: calc(6.5rem + env(safe-area-inset-bottom));
@@ -723,17 +728,27 @@ html:has(.paper[data-menu="true"]) {
     margin: auto;
   }
 
-  .profile {
-    --high: min(100svh - var(--spacing-head) - 6rem, 150vw);
-    flex-direction: column;
-    align-items: flex-end;
+  .portrait::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 22rem;
+    background: linear-gradient(transparent, rgb(11 11 12 / 0.7));
   }
 
   .biography {
-    position: static;
-    width: 100%;
-    max-width: 38em;
-    padding: 1.25rem var(--spacing-edge) 0;
+    z-index: 1;
+  }
+
+  .portrait img {
+    object-position: 62% 0;
+  }
+
+  .biography {
+    top: auto;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    width: min(100vw - 2 * var(--spacing-edge), 34em);
+    gap: 0.6em;
     transform: none;
   }
 }
