@@ -283,7 +283,6 @@ export const shoots: Shoot[] = [
       ],
       [
         { image: "shoots/archive-22", alt: "Behind the scenes, a person in a red tank top adjusting a model's grey jacket in a garden", width: 1200, height: 1600 },
-        { image: "shoots/archive-23", alt: "Behind the scenes, a security screen showing rooms filled with clothing rails", width: 3024, height: 4032 },
       ],
     ],
   },
