@@ -33,7 +33,7 @@ export function MenuLine({ open, here, onStay }: MenuLineProps) {
         <li className="roll">
           <span>
             <a href={`mailto:${contact.email}`} className="link">
-              {contact.email}
+              Get in touch
             </a>
           </span>
         </li>

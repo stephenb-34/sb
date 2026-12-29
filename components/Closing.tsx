@@ -9,12 +9,12 @@ export function Closing({ year, place, onTop }: ClosingProps) {
         <p className="roll closing-mail">
           <span>
             <a href={`mailto:${contact.email}`} className="link">
-              {contact.email}
+              Get in touch
             </a>
           </span>
         </p>
         <p className="roll">
-          <span>Styling and art direction for magazines, designers and film</span>
+          <span>Fashion styling and art direction across campaigns, publications, and talent.</span>
         </p>
         <p className="roll">
           <span>

@@ -3,8 +3,7 @@ import localFont from "next/font/local";
 import { Curtain } from "@/components/Curtain";
 import "./globals.css";
 
-const uncut = localFont({ src: "./fonts/UncutSans-Variable.woff2", variable: "--font-uncut", weight: "300 700" });
-const nyght = localFont({ src: "./fonts/NyghtSerif-Light.woff2", variable: "--font-nyght", weight: "300" });
+const roc = localFont({ src: "./fonts/RocGrotesk-Medium.woff2", variable: "--font-roc", weight: "500" });
 
 const description = "Stephen Barrington is a fashion stylist and art director.";
 
@@ -20,7 +19,7 @@ export const viewport: Viewport = { themeColor: "#0b0b0c", viewportFit: "cover" 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${uncut.variable} ${nyght.variable}`}>
+    <html lang="en" className={roc.variable}>
       <body>
         <Curtain>{children}</Curtain>
       </body>

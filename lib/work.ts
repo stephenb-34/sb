@@ -74,6 +74,11 @@ export const looks: Look[] = [
   },
 ];
 
+export const closing: { view: View; film: string } = {
+  view: { image: "closing", line: 0.5, focusX: 0.5, dim: 0.5, ink: "light" },
+  film: "/images/closing.mp4",
+};
+
 export type Frame = {
   image: string;
   alt: string;
@@ -88,6 +93,7 @@ export type Shoot = {
   publication: string;
   credit?: string;
   story?: string;
+  cover?: string;
   spreads: Frame[][];
 };
 
@@ -203,6 +209,7 @@ export const shoots: Shoot[] = [
     publication: "Le Mile",
     credit: "Stefan Kokovic",
     story: "https://www.lemilemagazine.com/art-archive/alla-kostromichova-interview",
+    cover: "shoots/alla-2",
     spreads: [
       [
         { image: "shoots/alla-1", alt: "Black and white portrait of Alla in a large black sleeve", width: 2200, height: 1944 },
@@ -225,30 +232,58 @@ export const shoots: Shoot[] = [
     ],
   },
   {
-    slug: "gallery",
-    title: "Gallery",
+    slug: "archives",
+    title: "Archives",
     publication: "Additional work",
     spreads: [
       [
-        { image: "shoots/gallery-1", alt: "Model with pale curls and dark lips in a red ruffled dress", width: 3744, height: 5616 },
+        { image: "shoots/archive-1", alt: "Model with pale curls and dark lips in a red ruffled dress", width: 3744, height: 5616 },
       ],
       [
-        { image: "shoots/gallery-2", alt: "Black and white photo of a model in a studded top and long black skirt, arms raised", width: 4928, height: 7404, credit: "Stefan Kokovic" },
-        { image: "shoots/gallery-3", alt: "Model in black tulle against a blue grey backdrop", width: 4928, height: 7404, credit: "Stefan Kokovic" },
+        { image: "shoots/archive-2", alt: "Black and white photo of a model in a studded top and long black skirt, arms raised", width: 4928, height: 7404, credit: "Stefan Kokovic" },
+        { image: "shoots/archive-3", alt: "Model in black tulle against a blue grey backdrop", width: 4928, height: 7404, credit: "Stefan Kokovic" },
       ],
       [
-        { image: "shoots/gallery-4", alt: "Model in a long fringed top sitting on a park bench", width: 2650, height: 1987, credit: "Dan Carter" },
+        { image: "shoots/archive-4", alt: "Model in a long fringed top sitting on a park bench", width: 2650, height: 1987, credit: "Dan Carter" },
       ],
       [
-        { image: "shoots/gallery-5", alt: "Model in a tiered yellow tartan skirt and dark jacket beside a gold mirror", width: 1667, height: 2500 },
-        { image: "shoots/gallery-6", alt: "Model in a dark jacket, full black skirt and pale hat against a chalkboard", width: 1667, height: 2500 },
+        { image: "shoots/archive-5", alt: "Model in a tiered yellow tartan skirt and dark jacket beside a gold mirror", width: 1667, height: 2500 },
+        { image: "shoots/archive-6", alt: "Model in a dark jacket, full black skirt and pale hat against a chalkboard", width: 1667, height: 2500 },
       ],
       [
-        { image: "shoots/gallery-7", alt: "Model in black feathers leaning forward in a dim red kitchen", width: 1793, height: 1080, credit: "Skies Carter" },
+        { image: "shoots/archive-7", alt: "Model in black feathers leaning forward in a dim red kitchen", width: 1793, height: 1080, credit: "Skies Carter" },
       ],
       [
-        { image: "shoots/gallery-8", alt: "Black and white photo of a model in a skirt covered in fabric flowers", width: 4928, height: 7404, credit: "Stefan Kokovic" },
-        { image: "shoots/gallery-9", alt: "Black and white photo of a model in a heart top and black tights, legs apart", width: 4928, height: 7404, credit: "Stefan Kokovic" },
+        { image: "shoots/archive-8", alt: "Black and white photo of a model in a skirt covered in fabric flowers", width: 4928, height: 7404, credit: "Stefan Kokovic" },
+        { image: "shoots/archive-9", alt: "Black and white photo of a model in a heart top and black tights, legs apart", width: 4928, height: 7404, credit: "Stefan Kokovic" },
+      ],
+      [
+        { image: "shoots/archive-10", alt: "Black and white photo of a model in a long black coat with a sharp pointed collar", width: 4928, height: 7404 },
+        { image: "shoots/archive-11", alt: "Black and white photo of a model in a zipped jacket with full fur sleeves and a slit black skirt", width: 4928, height: 7404 },
+      ],
+      [
+        { image: "shoots/archive-12", alt: "Model in a dark denim jacket and jeans, hands on hips", width: 4928, height: 7404 },
+        { image: "shoots/archive-13", alt: "Model bending forward in a silver quilted cape and black tights", width: 4928, height: 7404 },
+      ],
+      [
+        { image: "shoots/archive-14", alt: "Dark portrait of a model in a black strapless top and silver earrings", width: 1006, height: 1554, credit: "Stefan Kokovic" },
+        { image: "shoots/archive-15", alt: "Dark portrait of a model wrapped in black fabric with silver bracelets", width: 1006, height: 1554, credit: "Stefan Kokovic" },
+      ],
+      [
+        { image: "shoots/archive-16", alt: "Two models face to face in pale textured tops and gold jewellery", width: 3921, height: 5489 },
+        { image: "shoots/archive-17", alt: "Model in a grey ruffled knit dress leaning on a concrete pillar", width: 1366, height: 2048 },
+      ],
+      [
+        { image: "shoots/archive-18", alt: "Model leaning back in red ruffled trousers against a wooden wall", width: 900, height: 1349 },
+        { image: "shoots/archive-19", alt: "Two models in earthy layered looks among concrete ruins", width: 3072, height: 4096 },
+      ],
+      [
+        { image: "shoots/archive-20", alt: "Behind the scenes, two people adjusting a purple look on a model", width: 2336, height: 3504 },
+        { image: "shoots/archive-21", alt: "Behind the scenes, models being styled in a white office", width: 1536, height: 2048 },
+      ],
+      [
+        { image: "shoots/archive-22", alt: "Behind the scenes, a person in a red tank top adjusting a model's grey jacket in a garden", width: 1200, height: 1600 },
+        { image: "shoots/archive-23", alt: "Behind the scenes, a security screen showing rooms filled with clothing rails", width: 3024, height: 4032 },
       ],
     ],
   },

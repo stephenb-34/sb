@@ -9,7 +9,7 @@ const description = "Stephen Barrington is a Jamaican American stylist and art d
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description, type: "profile", url: "/about", images: ["/images/shoots/gallery-3-1080.webp"] },
+  openGraph: { title, description, type: "profile", url: "/about", images: ["/images/about-1080.webp"] },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };

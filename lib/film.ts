@@ -1,3 +1,5 @@
+import { footage } from "./footage";
+
 export type Film = {
   video: HTMLVideoElement;
   texture: WebGLTexture;
@@ -29,7 +31,6 @@ export function createFilms(gl: WebGL2RenderingContext, sources: (string | undef
     video.loop = true;
     video.playsInline = true;
     video.preload = "auto";
-    video.src = source;
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -38,12 +39,18 @@ export function createFilms(gl: WebGL2RenderingContext, sources: (string | undef
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const film = { video, texture, ratio: 1, live: false, fresh: false, watching: false };
     films.set(index, film);
+    footage(source).then(
+      (url) => {
+        if (films.has(index)) video.src = url;
+      },
+      () => sources.splice(index, 1, undefined),
+    );
     return film;
   };
 
   const roll = (index: number) => {
     const film = prepare(index);
-    if (!film || !film.video.paused) return;
+    if (!film || !film.video.src || !film.video.paused) return;
     film.video.play().then(
       () => watch(film),
       () => sources.splice(index, 1, undefined),

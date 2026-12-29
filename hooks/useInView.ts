@@ -1,8 +1,8 @@
 import { type RefObject, useState } from "react";
 import { useMountEffect } from "@/hooks/useMountEffect";
 
-export function useInView(target: RefObject<Element | null>, rootMargin: string, initial = false) {
-  const [inView, setInView] = useState(initial);
+export function useInView(target: RefObject<Element | null>, rootMargin: string) {
+  const [inView, setInView] = useState(false);
 
   useMountEffect(() => {
     if (!target.current) return;

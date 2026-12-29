@@ -13,7 +13,7 @@ import { createAperture } from "@/lib/aperture";
 import { listenForGestures } from "@/lib/gestures";
 import { createParting } from "@/lib/parting";
 import { scroll, scrollPosition } from "@/lib/scroll";
-import { looks } from "@/lib/work";
+import { closing, looks } from "@/lib/work";
 
 const TURN_SECONDS = 0.9;
 const SETTLE_TICKS = 12;
@@ -74,11 +74,14 @@ export function Stage({ year, start, onRestart }: StageProps) {
     const slots = [...stage.querySelectorAll<HTMLElement>("[data-slot]")];
     const upright = window.matchMedia("(orientation: portrait)");
     const shape = upright.matches ? "portrait" : "landscape";
-    const views = looks.map((look) => look[shape]);
+    const views = [...looks.map((look) => look[shape]), closing.view];
     const images = views.map((view) => view.image);
     const shades = views.map((view) => view.shade ?? 0);
     const dims = views.map((view) => view.dim ?? 0);
-    const films = looks.map((look) => (still || upright.matches ? undefined : look.film));
+    const films = [
+      ...looks.map((look) => (still || upright.matches ? undefined : look.film)),
+      still ? undefined : closing.film,
+    ];
     const returning = visitedBefore();
     const aperture = createAperture(surface, { images, films, shades, dims });
     setFlat(aperture ? null : shape);
