@@ -95,7 +95,7 @@ const SLACK = new Float32Array(THREAD_NODES);
 const MAX_PIXELS = 4_600_000;
 
 export type Crop = [number, number, number, number];
-type Framing = { focusX: number; top?: number; line?: number };
+type Framing = { focusX: number; focusY: number; centred: boolean };
 type Loaded = { texture: WebGLTexture; ratio: number };
 
 async function fitToScreen(whole: ImageBitmap) {
@@ -232,18 +232,18 @@ export function createAperture(canvas: HTMLCanvasElement, { images, films: filmS
     if (index !== undefined) upload(index);
   }
 
-  function crop(index: number, { focusX, top = 0, line }: Framing, travelled: number): Crop {
+  function crop(index: number, { focusX, focusY, centred }: Framing, travelled: number): Crop {
     const entry = loaded.get(index);
     if (!entry) return [0, 0, 1, 1];
     const film = films.playing(index);
     const ratio = film?.ratio ?? entry.ratio;
     const screenRatio = height / width;
-    const centred = film ? 0.5 : line;
-    const tallest = centred === undefined ? 1 : 2 * Math.min(centred, 1 - centred);
+    const line = film ? 0.5 : focusY;
+    const tallest = centred || film ? 2 * Math.min(line, 1 - line) : 1;
     const rows = Math.min(screenRatio / ratio, tallest);
     const columns = (rows * ratio) / screenRatio;
     const zoom = 1 - travelled * 0.04;
-    const above = centred === undefined ? Math.min(top, 1 - rows) : centred - rows / 2;
+    const above = Math.min(Math.max(line - rows / 2, 0), 1 - rows);
     const middle = Math.min(Math.max(film ? 0.5 : focusX, columns / 2), 1 - columns / 2);
     return [middle - (columns * zoom) / 2, above + (rows * (1 - zoom)) / 2, columns * zoom, rows * zoom];
   }

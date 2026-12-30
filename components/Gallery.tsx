@@ -21,28 +21,26 @@ export function Gallery({ year }: { year: number }) {
     <Paper here="/work" open={open} onTurn={turn} bare={underHeader}>
       <h1 className="sr-only">Work</h1>
       <ul className="sheet">
-        {shoots.map((shoot, index) => {
-          const [[first]] = shoot.spreads;
-          return (
-            <li key={shoot.slug}>
-              <PageLink href={`/work/${shoot.slug}`} tone="paper" className="cover">
-                <Image
-                  src={shoot.cover ?? first.image}
-                  alt=""
-                  width={3}
-                  height={4}
-                  loading={index < FIRST_ROW ? "eager" : "lazy"}
-                  sizes="(max-width: 900px) 50vw, 25vw"
-                  className="opens"
-                />
-                <span className="cover-title">
-                  {shoot.title}
-                  <span>{shoot.publication}</span>
-                </span>
-              </PageLink>
-            </li>
-          );
-        })}
+        {shoots.map((shoot, index) => (
+          <li key={shoot.slug}>
+            <PageLink href={`/work/${shoot.slug}`} tone="paper" className="cover">
+              <Image
+                src={shoot.cover.image}
+                alt=""
+                width={3}
+                height={4}
+                loading={index < FIRST_ROW ? "eager" : "lazy"}
+                sizes="(max-width: 900px) 50vw, 25vw"
+                className="opens"
+                style={{ objectPosition: shoot.cover.position }}
+              />
+              <span className="cover-title">
+                {shoot.title}
+                <span>{shoot.publication}</span>
+              </span>
+            </PageLink>
+          </li>
+        ))}
       </ul>
       <Ending section={end} year={year} place={ended ? (open ? "past" : "now") : "next"} />
     </Paper>

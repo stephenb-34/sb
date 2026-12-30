@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { Motion } from "@/components/Motion";
 import { Profile } from "@/components/Profile";
+import { about } from "@/lib/work";
 import { currentYear } from "@/lib/year";
 
 const title = "About, Stephen Barrington";
-const description = "Stephen Barrington is a Jamaican American stylist and art director, born and raised in Los Angeles and based in Paris.";
+const [description] = about.biography;
 
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description, type: "profile", url: "/about", images: ["/images/about-1080.webp"] },
+  openGraph: { title, description, type: "profile", url: "/about", images: [`/images/${about.image}-1080.webp`] },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };

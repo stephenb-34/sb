@@ -1,0 +1,80 @@
+import { CogIcon } from "@sanity/icons/Cog";
+import { defineField, defineType } from "sanity";
+
+export const settings = defineType({
+  name: "settings",
+  title: "Contact and settings",
+  type: "document",
+  icon: CogIcon,
+  groups: [
+    { name: "contact", title: "Contact", default: true },
+    { name: "closing", title: "Last screen" },
+    { name: "sharing", title: "Google and sharing" },
+  ],
+  fields: [
+    defineField({
+      name: "email",
+      title: "Email",
+      description: "Where Get in touch sends people.",
+      type: "string",
+      group: "contact",
+      validation: (rule) => rule.required().email(),
+    }),
+    defineField({
+      name: "instagram",
+      title: "Instagram link",
+      type: "url",
+      group: "contact",
+      validation: (rule) => rule.required().uri({ scheme: ["https"] }),
+    }),
+    defineField({
+      name: "closingText",
+      title: "Text",
+      type: "text",
+      rows: 3,
+      group: "closing",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "closingFilm",
+      title: "Background video",
+      description: "Plays without sound and loops. Under a minute works best.",
+      type: "file",
+      group: "closing",
+      options: { accept: "video/*" },
+      validation: (rule) => rule.required().assetRequired(),
+    }),
+    defineField({
+      name: "photographyNotice",
+      title: "Photography notice",
+      type: "string",
+      group: "closing",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "searchTitle",
+      title: "Title",
+      type: "string",
+      group: "sharing",
+      validation: (rule) => rule.required().max(70).warning("Google cuts titles off after about 60 characters."),
+    }),
+    defineField({
+      name: "searchDescription",
+      title: "Description",
+      type: "text",
+      rows: 3,
+      group: "sharing",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "shareImage",
+      title: "Share image",
+      description: "Shown when someone sends a link to the site.",
+      type: "image",
+      group: "sharing",
+      options: { hotspot: true },
+      validation: (rule) => rule.required().assetRequired(),
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Contact and settings" }) },
+});

@@ -18,8 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const title = `${shoot.title}, Stephen Barrington`;
   const photography = shoot.credit ? `, photography by ${shoot.credit}` : "";
   const description = `${shoot.title}, ${shoot.publication}. Styling by Stephen Barrington${photography}.`;
-  const [[cover]] = shoot.spreads;
-  const images = [`/images/${cover.image}-1080.webp`];
+  const images = [`/images/${shoot.cover.image}-1080.webp`];
   return { title, description, openGraph: { title, description, type: "website", url: `/work/${slug}`, images } };
 }
 

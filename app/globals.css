@@ -341,7 +341,6 @@
 
   .portrait img {
     object-fit: cover;
-    object-position: 50% 10%;
   }
 
   .portrait::after {
@@ -503,7 +502,7 @@
     cursor: pointer;
   }
 
-  .frame img {
+  .frame :is(img, video) {
     position: absolute;
     top: var(--spacing-head);
     right: calc(var(--after) * var(--high));
@@ -513,7 +512,7 @@
   }
 
   @media (orientation: landscape) {
-    .frame img {
+    .frame :is(img, video) {
       --high: min(100svh - var(--spacing-head), (100vw - var(--column)) / var(--row));
     }
 
@@ -667,7 +666,7 @@ html:has(.paper[data-menu="true"]) {
     --foot: calc(6.5rem + env(safe-area-inset-bottom));
   }
 
-  .frame img {
+  .frame :is(img, video) {
     --high: min(100svh - var(--spacing-head) - var(--foot), 100vw / var(--row));
     right: calc((100vw - var(--row) * var(--high)) / 2 + var(--after) * var(--high));
   }
@@ -724,7 +723,7 @@ html:has(.paper[data-menu="true"]) {
 }
 
 @media (orientation: portrait) {
-  .frame img {
+  .frame :is(img, video) {
     --high: min(100svh - var(--spacing-head) - var(--foot), 100vw / var(--ratio));
     inset: var(--spacing-head) 0 var(--foot);
     margin: auto;
@@ -732,10 +731,6 @@ html:has(.paper[data-menu="true"]) {
 
   .portrait::after {
     background: linear-gradient(rgb(11 11 12 / 0.55), transparent 8rem);
-  }
-
-  .portrait img {
-    object-position: 55% 0;
   }
 
   .biography {

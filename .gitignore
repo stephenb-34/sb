@@ -1,5 +1,5 @@
 
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -15,6 +15,11 @@
 /.wrangler/
 
 /build
+
+/content/
+/public/images/
+/studio/dist/
+/studio/.sanity/
 
 .DS_Store
 *.pem

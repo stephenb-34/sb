@@ -1,17 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Curtain } from "@/components/Curtain";
+import { search } from "@/lib/work";
 import "./globals.css";
 
 const roc = localFont({ src: "./fonts/RocGrotesk-Medium.woff2", variable: "--font-roc", weight: "500" });
 
-const description = "Stephen Barrington is a fashion stylist and art director.";
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://stephenbarrington.com"),
-  title: "Stephen Barrington, fashion stylist and art director",
-  description,
-  openGraph: { title: "Stephen Barrington", description, type: "website", url: "/" },
+  title: search.title,
+  description: search.description,
+  openGraph: {
+    title: "Stephen Barrington",
+    description: search.description,
+    type: "website",
+    url: "/",
+    images: [{ url: search.image, width: 1200, height: 630 }],
+  },
   twitter: { card: "summary_large_image" },
 };
 

@@ -76,8 +76,8 @@ export function Stage({ year, start, onRestart }: StageProps) {
     const shape = upright.matches ? "portrait" : "landscape";
     const views = [...looks.map((look) => look[shape]), closing.view];
     const images = views.map((view) => view.image);
-    const shades = views.map((view) => view.shade ?? 0);
-    const dims = views.map((view) => view.dim ?? 0);
+    const shades = views.map((view) => view.shade);
+    const dims = views.map((view) => view.dim);
     const films = [
       ...looks.map((look) => (still || upright.matches ? undefined : look.film)),
       still ? undefined : closing.film,

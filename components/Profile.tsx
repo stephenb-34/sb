@@ -6,6 +6,7 @@ import { useInView } from "@/hooks/useInView";
 import { useMenu } from "@/hooks/useMenu";
 import { Ending } from "@/components/Ending";
 import { Paper } from "@/components/Paper";
+import { about } from "@/lib/work";
 
 export function Profile({ year }: { year: number }) {
   const end = useRef<HTMLDivElement>(null);
@@ -17,23 +18,18 @@ export function Profile({ year }: { year: number }) {
       <h1 className="sr-only">About</h1>
       <div className="portrait">
         <Image
-          src="about"
-          alt="Stephen Barrington in a long black coat, lit against a grey backdrop"
+          src={about.image}
+          alt={about.alt}
           fill
           preload
           sizes="max(100vw, 67vh)"
           className="opens"
+          style={{ objectPosition: about.position }}
         />
         <div className="biography">
-          <p>
-            Stephen Barrington is a Jamaican American stylist and art director, born and raised in Los Angeles and
-            currently based in Paris.
-          </p>
-          <p>
-            His work spans fashion, editorial and visual storytelling, exploring the intersections of identity, culture
-            and contemporary aesthetics.
-          </p>
-          <p>His editorials have appeared in publications including Vogue Portugal and Numéro Netherlands.</p>
+          {about.biography.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </div>
       </div>
       <Ending section={end} year={year} place={ended ? (open ? "past" : "now") : "next"} />

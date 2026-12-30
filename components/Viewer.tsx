@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type CSSProperties, useRef, useState } from "react";
 import { useMenu } from "@/hooks/useMenu";
 import { useMountEffect } from "@/hooks/useMountEffect";
+import { Film } from "@/components/Film";
 import { Paper } from "@/components/Paper";
 import { arrival, finishArrival } from "@/lib/arrival";
 import { listenForGestures } from "@/lib/gestures";
@@ -104,16 +105,20 @@ export function Viewer({ shoot, next }: ViewerProps) {
   const picture = (index: number) => {
     const { frame, side, ratios } = slides[index];
     const placement = { "--ratio": ratios[side], "--row": total(ratios), "--after": total(ratios.slice(side + 1)) };
+    const near = Math.abs(slides[index].turn - slides[active].turn) <= 1;
     return (
-      <Image
-        src={frame.image}
-        alt={index < last ? frame.alt : `Next shoot, ${next.title}`}
-        width={frame.width}
-        height={frame.height}
-        loading="eager"
-        sizes={`(orientation: portrait) 100vw, calc(100vh * ${ratios[side].toFixed(3)})`}
-        style={placement as CSSProperties}
-      />
+      <>
+        <Image
+          src={frame.image}
+          alt={index < last ? frame.alt : `Next shoot, ${next.title}`}
+          width={frame.width}
+          height={frame.height}
+          loading="eager"
+          sizes={`(orientation: portrait) 100vw, calc(100vh * ${ratios[side].toFixed(3)})`}
+          style={placement as CSSProperties}
+        />
+        {frame.film && near ? <Film source={frame.film} poster={frame.image} style={placement as CSSProperties} /> : null}
+      </>
     );
   };
 
@@ -174,7 +179,7 @@ export function Viewer({ shoot, next }: ViewerProps) {
       <div className="viewer">
         {slides.map(({ frame, turn, side, paired }, index) => (
           <div
-            key={frame.image}
+            key={`${index} ${frame.image}`}
             className={turn === 0 && !seamless ? "layer opens" : "layer"}
             data-slide={index}
             data-open={openness(index)}
@@ -203,7 +208,7 @@ export function Viewer({ shoot, next }: ViewerProps) {
         <div id="overview" className="layer" data-open={gathered} inert={!gathered}>
           <ul ref={overview} className="overview">
             {slides.slice(0, last).map(({ frame, side, ratios }, index) => (
-              <li key={frame.image} data-wide={ratios[side] > WIDE}>
+              <li key={`${index} ${frame.image}`} data-wide={ratios[side] > WIDE}>
                 <button type="button" onClick={() => pick(index)}>
                   <Image
                     src={frame.image}

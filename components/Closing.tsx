@@ -1,4 +1,4 @@
-import { contact } from "@/lib/work";
+import { closing, contact } from "@/lib/work";
 
 type ClosingProps = { year: number; place: "past" | "now" | "next"; onTop: () => void };
 
@@ -14,7 +14,7 @@ export function Closing({ year, place, onTop }: ClosingProps) {
           </span>
         </p>
         <p className="roll">
-          <span>Fashion styling and art direction across campaigns, publications, and talent.</span>
+          <span>{closing.text}</span>
         </p>
         <p className="roll">
           <span>
@@ -29,7 +29,7 @@ export function Closing({ year, place, onTop }: ClosingProps) {
           <span>© {year} Stephen Barrington</span>
         </p>
         <p className="roll legal-photography">
-          <span>Photography © the credited photographers</span>
+          <span>{closing.photographyNotice}</span>
         </p>
         <p className="roll legal-top">
           <span>
