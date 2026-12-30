@@ -15,12 +15,12 @@ const SHARE = { width: 1200, height: 630 };
 const AT_ONCE = 10;
 const TRIES = 4;
 const WIDE_RATIO = 1.2;
-const RECIPE = "1";
+const RECIPE = "2";
 
 const QUERY = `
 {
   "projects": *[_type == "project" && defined(slug.current)] | order(orderRank) {
-    _id, title, "slug": slug.current, publication, credit, story, ink, centred, darken, darkenTop,
+    _id, title, searchTitle, searchDescription, "updated": _updatedAt, "slug": slug.current, publication, credit, story, ink, centred, darken, darkenTop,
     "media": media[]{ _type, alt, credit, alone, crop, hotspot, "asset": asset->{ _id, url, size, "dimensions": metadata.dimensions } },
     "cover": cover{ crop, hotspot, "asset": asset->{ _id, url, "dimensions": metadata.dimensions } },
     "wide": wide[]{ crop, hotspot, "asset": asset->{ _id, url, "dimensions": metadata.dimensions } },
@@ -29,7 +29,7 @@ const QUERY = `
   },
   "homepage": *[_id == "homepage"][0].projects[]._ref,
   "about": *[_id == "about"][0]{
-    biography,
+    biography, "updated": _updatedAt,
     "photo": photo{ alt, crop, hotspot, "asset": asset->{ _id, url, "dimensions": metadata.dimensions } }
   },
   "settings": *[_id == "settings"][0]{
@@ -90,7 +90,10 @@ function cached(name, make) {
   return made;
 }
 
-const nameFor = (...parts) =>
+const nameFor = (label, ...parts) =>
+  `${label}-${digest(parts)}`;
+
+const digest = (parts) =>
   createHash("sha256")
     .update(JSON.stringify([RECIPE, ...parts]))
     .digest("hex")
@@ -121,9 +124,9 @@ function sized({ asset, rect }, width, quality) {
   return `${asset.url}?${query}`;
 }
 
-async function photo(source, quality = QUALITY) {
+async function photo(label, source, quality = QUALITY) {
   const frame = framed(source);
-  const name = nameFor(frame.asset._id, frame.rect, quality);
+  const name = nameFor(label, frame.asset._id, frame.rect, quality);
   await Promise.all(
     WIDTHS.map((width) =>
       cached(`${name}-${width}.webp`, (file) =>
@@ -152,8 +155,8 @@ async function fetchFilling(source, shape) {
   return sharp(picture).resize(shape.width, shape.height, { fit: "fill" });
 }
 
-async function pair(left, right) {
-  const name = nameFor("pair", ...[left, right].map((source) => [source.asset._id, framed(source).rect, framed(source).focus]));
+async function pair(label, left, right) {
+  const name = nameFor(label, "pair", ...[left, right].map((source) => [source.asset._id, framed(source).rect, framed(source).focus]));
   const half = { width: PAIR.width / 2, height: PAIR.height };
   let sheet;
   const compose = () => {
@@ -183,8 +186,8 @@ async function pair(left, right) {
 
 let filming = Promise.resolve();
 
-async function film(asset) {
-  const name = nameFor("film", asset._id);
+async function film(label, asset) {
+  const name = nameFor(label, "film", asset._id);
   const movie = `${name}.mp4`;
   const poster = `${name}-poster.png`;
   const source = path.join(CACHE, `source-${name}`);
@@ -214,9 +217,9 @@ async function film(asset) {
   return { image: name, film: `/images/${movie}`, width, height, ratio: width / height };
 }
 
-async function share(source) {
+async function share(label, source) {
   const frame = framed(source);
-  const name = `${nameFor("share", frame.asset._id, frame.rect, frame.focus)}.jpg`;
+  const name = `${nameFor(label, "share", frame.asset._id, frame.rect, frame.focus)}.jpg`;
   await cached(name, async (file) => {
     await (await fetchFilling(source, SHARE)).jpeg({ quality: 86 }).toFile(file);
   });
@@ -249,11 +252,29 @@ const paragraphs = (text) =>
     .filter(Boolean);
 const position = (focus) => (focus ? `${round(focus.x * 100)}% ${round(focus.y * 100)}%` : undefined);
 
+const labelFor = ({ slug }) => `${slug}-stephen-barrington`;
+
+async function shareProject(project) {
+  const sources = wideSources(project);
+  if (sources.length === 0) return share("stephen-barrington", settings.shareImage);
+  if (sources.length === 1) return share(labelFor(project), sources[0]);
+  const { image } = await pair(labelFor(project), ...sources);
+  const name = `${image}-share.jpg`;
+  await cached(name, async (file) => {
+    await sharp(path.join(CACHE, `${image}-${PAIR.width}.webp`))
+      .resize(SHARE.width, SHARE.height, { fit: "cover", position: "top" })
+      .jpeg({ quality: 86 })
+      .toFile(file);
+  });
+  return `/images/${name}`;
+}
+
 async function toShoot(project) {
+  const label = labelFor(project);
   const media = project.media.filter(usable);
   const frames = await Promise.all(
     media.map(async (item, index) => {
-      const made = item._type === "film" ? await film(item.asset) : await photo(item);
+      const made = item._type === "film" ? await film(label, item.asset) : await photo(label, item);
       return {
         image: made.image,
         film: made.film,
@@ -266,7 +287,7 @@ async function toShoot(project) {
     }),
   );
   const first = media[0]._type === "photo" ? { image: frames[0].image, focus: framed(media[0]).focus } : frames[0];
-  const chosen = usable(project.cover) ? await photo(project.cover) : first;
+  const chosen = usable(project.cover) ? await photo(label, project.cover) : first;
   return {
     slug: project.slug,
     title: project.title,
@@ -275,6 +296,10 @@ async function toShoot(project) {
     story: project.story || undefined,
     cover: { image: chosen.image, position: position(chosen.focus) },
     spreads: inSpreads(frames),
+    shareImage: await shareProject(project),
+    searchTitle: project.searchTitle?.trim() || undefined,
+    searchDescription: project.searchDescription?.trim() || undefined,
+    updated: project.updated,
   };
 }
 
@@ -293,12 +318,13 @@ function tallSource({ tall, media }, fallback) {
 }
 
 async function toLook(project) {
+  const label = labelFor(project);
   const wide = wideSources(project);
   if (wide.length === 0) throw new Error(`${project.title} is on the homepage but has no photo to show there`);
   const [landscape, portrait, moving] = await Promise.all([
-    wide.length === 2 ? pair(...wide) : photo(wide[0], FULL_BLEED_QUALITY),
-    photo(tallSource(project, wide[0]), FULL_BLEED_QUALITY),
-    project.film ? film(project.film) : undefined,
+    wide.length === 2 ? pair(label, ...wide) : photo(label, wide[0], FULL_BLEED_QUALITY),
+    photo(label, tallSource(project, wide[0]), FULL_BLEED_QUALITY),
+    project.film ? film(label, project.film) : undefined,
   ]);
   const view = ({ image, focus }, centred) => ({
     image,
@@ -348,12 +374,13 @@ if (!about?.photo?.asset || !settings?.closingFilm || !settings.shareImage?.asse
   throw new Error("The About page or the Contact and settings page is not published");
 }
 
-const [shoots, looks, portrait, closing, shareImage] = await Promise.all([
+const [shoots, looks, portrait, closing, shareImage, aboutShareImage] = await Promise.all([
   Promise.all(published.map(toShoot)),
   Promise.all(featured.map(toLook)),
-  photo(about.photo, FULL_BLEED_QUALITY),
-  film(settings.closingFilm),
-  share(settings.shareImage),
+  photo("stephen-barrington", about.photo, FULL_BLEED_QUALITY),
+  film("stephen-barrington-film", settings.closingFilm),
+  share("stephen-barrington", settings.shareImage),
+  share("about-stephen-barrington", about.photo),
 ]);
 
 const site = {
@@ -364,6 +391,8 @@ const site = {
     alt: about.photo.alt?.trim() || "Stephen Barrington",
     position: position(portrait.focus),
     biography: paragraphs(about.biography),
+    shareImage: aboutShareImage,
+    updated: about.updated,
   },
   closing: {
     text: settings.closingText,

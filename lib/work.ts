@@ -36,13 +36,17 @@ export type Shoot = {
   credit?: string;
   story?: string;
   cover: { image: string; position?: string };
+  shareImage: string;
+  searchTitle?: string;
+  searchDescription?: string;
+  updated: string;
   spreads: Frame[][];
 };
 
 type Site = {
   contact: { email: string; instagram: string };
   search: { title: string; description: string; image: string };
-  about: { image: string; alt: string; position?: string; biography: string[] };
+  about: { image: string; alt: string; position?: string; biography: string[]; shareImage: string; updated: string };
   closing: { text: string; photographyNotice: string; film: string; view: View };
   looks: Look[];
   shoots: Shoot[];

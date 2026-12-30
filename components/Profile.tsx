@@ -15,7 +15,7 @@ export function Profile({ year }: { year: number }) {
 
   return (
     <Paper here="/about" open={open} onTurn={turn} bare>
-      <h1 className="sr-only">About</h1>
+      <h1 className="sr-only">About Stephen Barrington</h1>
       <div className="portrait">
         <Image
           src={about.image}

@@ -1,23 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { Motion } from "@/components/Motion";
 import { Profile } from "@/components/Profile";
-import { about } from "@/lib/work";
+import { StructuredData } from "@/components/StructuredData";
+import { aboutData, aboutPage, pageMetadata } from "@/lib/seo";
 import { currentYear } from "@/lib/year";
 
-const title = "About, Stephen Barrington";
-const [description] = about.biography;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: { title, description, type: "profile", url: "/about", images: [`/images/${about.image}-1080.webp`] },
-};
+export const metadata: Metadata = pageMetadata(aboutPage);
 
 export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
 
 export default function About() {
   return (
     <>
+      <StructuredData graph={aboutData} />
       <Motion free />
       <Profile year={currentYear()} />
     </>

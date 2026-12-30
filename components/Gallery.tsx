@@ -19,7 +19,7 @@ export function Gallery({ year }: { year: number }) {
 
   return (
     <Paper here="/work" open={open} onTurn={turn} bare={underHeader}>
-      <h1 className="sr-only">Work</h1>
+      <h1 className="sr-only">Work by Stephen Barrington</h1>
       <ul className="sheet">
         {shoots.map((shoot, index) => (
           <li key={shoot.slug}>

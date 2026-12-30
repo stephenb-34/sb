@@ -1,12 +1,14 @@
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
+import { Lost } from "@/components/Lost";
+import { NAME } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: `Page not found, ${NAME}`,
+  description: "This page has moved or never existed.",
+};
+
+export const viewport: Viewport = { themeColor: "#0b0b0c", viewportFit: "cover" };
 
 export default function NotFound() {
-  return (
-    <main className="flex min-h-svh flex-col justify-between bg-ink p-edge text-white">
-      <h1 className="text-title">This page is not here yet.</h1>
-      <Link href="/" className="link w-fit">
-        Back to the looks
-      </Link>
-    </main>
-  );
+  return <Lost />;
 }

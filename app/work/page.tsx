@@ -1,23 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { Gallery } from "@/components/Gallery";
 import { Motion } from "@/components/Motion";
-import { search } from "@/lib/work";
+import { StructuredData } from "@/components/StructuredData";
+import { workData, workPage, pageMetadata } from "@/lib/seo";
 import { currentYear } from "@/lib/year";
 
-const title = "Work, Stephen Barrington";
-const description = "Editorials and shoots styled and art directed by Stephen Barrington.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: { title, description, type: "website", url: "/work", images: [search.image] },
-};
+export const metadata: Metadata = pageMetadata(workPage);
 
 export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
 
 export default function Work() {
   return (
     <>
+      <StructuredData graph={workData} />
       <Motion free />
       <Gallery year={currentYear()} />
     </>

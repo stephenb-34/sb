@@ -35,6 +35,7 @@ export const project = defineType({
   groups: [
     { name: "project", title: "Project", default: true },
     { name: "homepage", title: "Homepage" },
+    { name: "search", title: "Google" },
   ],
   orderings: [orderRankOrdering],
   fields: [
@@ -193,6 +194,23 @@ export const project = defineType({
       type: "boolean",
       group: "homepage",
       initialValue: false,
+    }),
+    defineField({
+      name: "searchTitle",
+      title: "Title in Google",
+      description: "Optional. Leave empty and the site writes one from the title and magazine.",
+      type: "string",
+      group: "search",
+      validation: (rule) => rule.max(65).warning("Google cuts titles off after about 60 characters."),
+    }),
+    defineField({
+      name: "searchDescription",
+      title: "Description in Google",
+      description: "Optional. One or two sentences. Leave empty and the site writes one.",
+      type: "text",
+      rows: 3,
+      group: "search",
+      validation: (rule) => rule.max(170).warning("Google cuts descriptions off after about 160 characters."),
     }),
   ],
   preview: {

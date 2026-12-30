@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import { preload } from "react-dom";
 import { Motion } from "@/components/Motion";
 import { Opening } from "@/components/Opening";
-import { looks } from "@/lib/work";
+import { StructuredData } from "@/components/StructuredData";
+import { homeData, pageMetadata } from "@/lib/seo";
+import { looks, search } from "@/lib/work";
 import { currentYear } from "@/lib/year";
+
+export const metadata: Metadata = pageMetadata({ ...search, path: "/" });
 
 const fetched = { as: "fetch", crossOrigin: "anonymous" } as const;
 
@@ -15,6 +20,7 @@ export default function Home() {
 
   return (
     <div id="top">
+      <StructuredData graph={homeData} />
       <Motion />
       <main>
         <Opening year={year} />
