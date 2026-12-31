@@ -14,7 +14,6 @@ export type Look = {
   slug: string;
   title: string;
   publication: string;
-  credit: string;
   film?: string;
   landscape: View;
   portrait: View;

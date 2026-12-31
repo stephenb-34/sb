@@ -512,11 +512,6 @@ export function Stage({ year, start, onRestart }: StageProps) {
                 {look.publication}
               </span>
             </p>
-            <p className="roll midline-credit">
-              <span data-slot data-ink="light">
-                {look.credit}
-              </span>
-            </p>
           </div>
         ))}
         <Closing year={year} place={place(CLOSING)} onTop={() => goTo.current(0)} />

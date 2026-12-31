@@ -340,7 +340,6 @@ async function toLook(project) {
     slug: project.slug,
     title: project.title,
     publication: project.publication,
-    credit: project.credit?.trim() ? `Photography ${project.credit.trim()}` : "",
     film: moving?.film,
     landscape: view(landscape, centred && wide.length === 1),
     portrait: view(portrait, centred),

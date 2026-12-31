@@ -226,12 +226,7 @@
     grid-row: 1;
   }
 
-  .midline-credit {
-    grid-row: 2;
-  }
-
-  .midline-publication,
-  .midline-credit {
+  .midline-publication {
     grid-column: 2;
   }
 
@@ -594,8 +589,7 @@ html:has(.paper[data-menu="true"]) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .midline-publication,
-  .midline-credit {
+  .midline-publication {
     text-align: right;
   }
 
@@ -642,8 +636,7 @@ html:has(.paper[data-menu="true"]) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .look-caption .midline-publication,
-  .look-caption .midline-credit {
+  .look-caption .midline-publication {
     text-align: left;
   }
 }
