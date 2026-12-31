@@ -164,6 +164,7 @@ export function createAperture(canvas: HTMLCanvasElement, { images, films: filmS
   const decoded = new Map<number, ImageBitmap>();
   const abort = new AbortController();
   let failed = 0;
+  let kept = images.length;
   let width = 1;
   let height = 1;
 
@@ -187,7 +188,7 @@ export function createAperture(canvas: HTMLCanvasElement, { images, films: filmS
     const blob = await response.blob();
     const whole = await createImageBitmap(blob);
     const bitmap = await fitToScreen(whole);
-    if (abort.signal.aborted) {
+    if (abort.signal.aborted || index >= kept) {
       bitmap.close();
       return;
     }
@@ -225,6 +226,20 @@ export function createAperture(canvas: HTMLCanvasElement, { images, films: filmS
     decoded.delete(index);
     bitmap.close();
     return true;
+  }
+
+  function keepFirst(count: number) {
+    kept = count;
+    for (const [index, { texture }] of loaded) {
+      if (index < kept) continue;
+      gl!.deleteTexture(texture);
+      loaded.delete(index);
+    }
+    for (const [index, bitmap] of decoded) {
+      if (index < kept) continue;
+      bitmap.close();
+      decoded.delete(index);
+    }
   }
 
   function uploadNext() {
@@ -311,6 +326,7 @@ export function createAperture(canvas: HTMLCanvasElement, { images, films: filmS
     loadFrom,
     upload,
     uploadNext,
+    keepFirst,
     crop,
     draw,
     drawLayers,

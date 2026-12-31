@@ -48,7 +48,8 @@ type Site = {
   about: { image: string; alt: string; position?: string; biography: string[]; shareImage: string; updated: string };
   closing: { text: string; photographyNotice: string; film: string; view: View };
   looks: Look[];
+  opening: { landscape: View[]; portrait: View[] };
   shoots: Shoot[];
 };
 
-export const { contact, search, about, closing, looks, shoots } = content as Site;
+export const { contact, search, about, closing, looks, opening, shoots } = content as Site;

@@ -28,6 +28,7 @@ const QUERY = `
     "film": film.asset->{ _id, url, size }
   },
   "homepage": *[_id == "homepage"][0].projects[]._ref,
+  "preloader": *[_id == "homepage"][0].preloader[]{ crop, hotspot, "asset": asset->{ _id, url, "dimensions": metadata.dimensions } },
   "about": *[_id == "about"][0]{
     biography, "updated": _updatedAt,
     "photo": photo{ alt, crop, hotspot, "asset": asset->{ _id, url, "dimensions": metadata.dimensions } }
@@ -98,6 +99,9 @@ const digest = (parts) =>
     .update(JSON.stringify([RECIPE, ...parts]))
     .digest("hex")
     .slice(0, 16);
+
+const BRIGHT = 150;
+const DIMMED = 0.16;
 
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 const round = (value) => Math.round(value * 1000) / 1000;
@@ -346,6 +350,44 @@ async function toLook(project) {
   };
 }
 
+async function openingView({ image, focus }) {
+  const picture = sharp(path.join(CACHE, `${image}-${WIDTHS[0]}.webp`));
+  const { width, height } = await picture.metadata();
+  const behindText = {
+    left: 0,
+    top: Math.round(height * 0.45),
+    width: Math.round(width * 0.4),
+    height: Math.round(height * 0.1),
+  };
+  const { data } = await picture.extract(behindText).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const brightness = data.reduce((sum, value) => sum + value, 0) / data.length;
+  const bright = brightness > BRIGHT;
+  return {
+    image,
+    focusX: focus?.x ?? 0.5,
+    focusY: focus?.y ?? 0.4,
+    centred: false,
+    dim: bright ? 0 : DIMMED,
+    shade: 0,
+    ink: bright ? "dark" : "light",
+  };
+}
+
+async function toOpening(sources) {
+  const label = "stephen-barrington";
+  const single = (source) => photo(label, source, FULL_BLEED_QUALITY).then(openingView);
+  const spreads = inSpreads(sources.map((source) => ({ source, width: framed(source).width, height: framed(source).height })));
+  const [portrait, landscape] = await Promise.all([
+    Promise.all(sources.map(single)),
+    Promise.all(
+      spreads.map((spread) =>
+        spread.length === 2 ? pair(label, ...spread.map(({ source }) => source)).then(openingView) : single(spread[0].source),
+      ),
+    ),
+  ]);
+  return { landscape, portrait };
+}
+
 async function place() {
   await mkdir(PUBLIC, { recursive: true });
   await Promise.all(
@@ -365,7 +407,7 @@ const started = Date.now();
 await mkdir(CACHE, { recursive: true });
 const { result, error } = JSON.parse((await request(`${API}?${new URLSearchParams({ query: QUERY })}`)).toString());
 if (error) throw new Error(error.description);
-const { projects, homepage, about, settings } = result;
+const { projects, homepage, preloader, about, settings } = result;
 const published = projects.filter(({ media }) => media?.some(usable));
 const featured = (homepage ?? []).flatMap((id) => published.find(({ _id }) => _id === id) ?? []);
 if (featured.length === 0) throw new Error("No published project is on the homepage");
@@ -373,9 +415,10 @@ if (!about?.photo?.asset || !settings?.closingFilm || !settings.shareImage?.asse
   throw new Error("The About page or the Contact and settings page is not published");
 }
 
-const [shoots, looks, portrait, closing, shareImage, aboutShareImage] = await Promise.all([
+const [shoots, looks, opening, portrait, closing, shareImage, aboutShareImage] = await Promise.all([
   Promise.all(published.map(toShoot)),
   Promise.all(featured.map(toLook)),
+  toOpening((preloader ?? []).filter(usable)),
   photo("stephen-barrington", about.photo, FULL_BLEED_QUALITY),
   film("stephen-barrington-film", settings.closingFilm),
   share("stephen-barrington", settings.shareImage),
@@ -400,6 +443,7 @@ const site = {
     view: { image: closing.image, focusX: 0.5, focusY: 0.5, centred: true, dim: 0.5, shade: 0, ink: "light" },
   },
   looks,
+  opening,
   shoots,
 };
 

@@ -13,7 +13,7 @@ import { createAperture } from "@/lib/aperture";
 import { listenForGestures } from "@/lib/gestures";
 import { createParting } from "@/lib/parting";
 import { scroll, scrollPosition } from "@/lib/scroll";
-import { closing, looks } from "@/lib/work";
+import { closing, looks, opening } from "@/lib/work";
 
 const TURN_SECONDS = 0.9;
 const SETTLE_TICKS = 12;
@@ -74,7 +74,9 @@ export function Stage({ year, start, onRestart }: StageProps) {
     const slots = [...stage.querySelectorAll<HTMLElement>("[data-slot]")];
     const upright = window.matchMedia("(orientation: portrait)");
     const shape = upright.matches ? "portrait" : "landscape";
-    const views = [...looks.map((look) => look[shape]), closing.view];
+    const returning = visitedBefore();
+    const introductions = still || returning ? [] : opening[shape];
+    const views = [...looks.map((look) => look[shape]), closing.view, ...introductions];
     const images = views.map((view) => view.image);
     const shades = views.map((view) => view.shade);
     const dims = views.map((view) => view.dim);
@@ -82,7 +84,6 @@ export function Stage({ year, start, onRestart }: StageProps) {
       ...looks.map((look) => (still || upright.matches ? undefined : look.film)),
       still ? undefined : closing.film,
     ];
-    const returning = visitedBefore();
     const aperture = createAperture(surface, { images, films, shades, dims });
     setFlat(aperture ? null : shape);
 
@@ -104,7 +105,12 @@ export function Stage({ year, start, onRestart }: StageProps) {
     let turn = { from: -1, to: -1, progress: 1, seconds: TURN_SECONDS, direction: 1 };
     let layers: { index: number; progress: number; seconds: number }[] = [];
     let layeredAt = 0;
-    const waiting = new Set(looks.map((_, index) => index));
+    const waiting = new Set(
+      introductions.length > 0
+        ? introductions.map((_, index) => CLOSING + 1 + index)
+        : looks.map((_, index) => index).reverse(),
+    );
+    const awaited = waiting.size;
 
     const nearest = () => Math.min(Math.max(Math.round(scrollPosition() / height), 0), CLOSING);
     const current = () => destination ?? nearest();
@@ -196,8 +202,7 @@ export function Stage({ year, start, onRestart }: StageProps) {
         const layered = captioned && layers.length > 0;
         const pulled = captioned && turn.progress >= 1 && parting.state.pull > CAPTION_COVER;
         const under = pulled ? shown + 1 : layered ? beneath : captioned || away < open === forward ? turn.to : turn.from;
-        if (!aperture || under < 0 || under >= CLOSING) return "light";
-        return views[under].ink;
+        return (aperture && views[under]?.ink) || "light";
       };
       const groups = new Map<Element, HTMLElement[]>();
       for (const slot of visible) {
@@ -258,6 +263,7 @@ export function Stage({ year, start, onRestart }: StageProps) {
       if (ready && layers.length === 1 && layers[0].progress >= 1) {
         layers = [];
         dirty = true;
+        aperture?.keepFirst(CLOSING + 1);
       }
     };
 
@@ -279,7 +285,7 @@ export function Stage({ year, start, onRestart }: StageProps) {
       if (ticks % 3 === 0) aperture?.uploadNext();
 
       const loaded = aperture?.prepared() ?? 1;
-      const goal = 0.4 * loaded + 0.6 * (1 - waiting.size / looks.length);
+      const goal = 0.4 * loaded + 0.6 * (1 - waiting.size / awaited);
       counted += (goal - counted) * (1 - Math.exp(-delta / 140));
       count.textContent = String(Math.round(counted * 100));
 
@@ -293,7 +299,7 @@ export function Stage({ year, start, onRestart }: StageProps) {
         if (loaded < 1 && waited < LOADING_PATIENCE) return;
         if (now - layeredAt < LAYER_GAP) return;
         const others = [...waiting].filter((index) => index !== target);
-        const next = still || waited > LOADING_MOST ? undefined : others.findLast((index) => aperture.has(index));
+        const next = still || waited > LOADING_MOST ? undefined : others.find((index) => aperture.has(index));
         if (next !== undefined) {
           layOver(next, LAYER_SECONDS);
           return;

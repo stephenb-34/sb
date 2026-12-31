@@ -10,7 +10,8 @@ const BATCH = 5;
 type Progress = { done: number; total: number };
 
 export function BatchUploadInput(props: ArrayOfObjectsInputProps) {
-  const { onChange, readOnly, renderDefault } = props;
+  const { onChange, readOnly, renderDefault, schemaType } = props;
+  const takesFilms = schemaType.of.some(({ name }) => name === "film");
   const client = useClient({ apiVersion: "2025-02-19" });
   const toast = useToast();
   const picker = useRef<HTMLInputElement>(null);
@@ -66,12 +67,12 @@ export function BatchUploadInput(props: ArrayOfObjectsInputProps) {
         icon={UploadIcon}
         mode="ghost"
         tone="primary"
-        text={progress ? `Uploading ${progress.done} of ${progress.total}` : "Upload photos and videos"}
+        text={progress ? `Uploading ${progress.done} of ${progress.total}` : takesFilms ? "Upload photos and videos" : "Upload photos"}
         loading={progress !== null}
         disabled={readOnly || progress !== null}
         onClick={() => picker.current?.click()}
       />
-      <input ref={picker} type="file" multiple accept="image/*,.heic,.heif,video/*" hidden onChange={choose} />
+      <input ref={picker} type="file" multiple accept={takesFilms ? "image/*,.heic,.heif,video/*" : "image/*,.heic,.heif"} hidden onChange={choose} />
       {renderDefault(props)}
     </Stack>
   );
